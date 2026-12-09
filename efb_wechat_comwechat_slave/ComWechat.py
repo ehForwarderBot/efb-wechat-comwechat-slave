@@ -33,7 +33,7 @@ from .ChatMgr import ChatMgr
 from .CustomTypes import EFBGroupChat, EFBPrivateChat, EFBGroupMember, EFBSystemUser
 from .MsgDeco import qutoed_text
 from .MsgProcess import MsgProcess, MsgWrapper
-from .Utils import download_file , load_config , load_temp_file_to_local , WC_EMOTICON_CONVERSION
+from .Utils import download_file , load_config , load_temp_file_to_local , WC_EMOTICON_CONVERSION , named_temp_file
 from .db import DatabaseManager
 from .Constant import QUOTE_MESSAGE
 
@@ -381,7 +381,7 @@ class ComWeChatChannel(SlaveChannel):
     @staticmethod
     def save_qr_code(qr_code):
         # 创建临时文件保存二维码图片
-        tmp_file = tempfile.NamedTemporaryFile(suffix='.png')
+        tmp_file = named_temp_file(suffix='.png')
         try:
             tmp_file.write(qr_code)
             tmp_file.flush()
@@ -658,7 +658,7 @@ class ComWeChatChannel(SlaveChannel):
                 return msg
 
         if msg.type == MsgType.Voice:
-            f = tempfile.NamedTemporaryFile(prefix='voice_message_', suffix=".mp3")
+            f = named_temp_file(prefix='voice_message_', suffix=".mp3")
             AudioSegment.from_ogg(msg.file.name).export(f, format="mp3")
             msg.file = f
             msg.file.name = "语音留言.mp3"

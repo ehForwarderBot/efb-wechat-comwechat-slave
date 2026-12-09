@@ -10,6 +10,16 @@ import pilk
 import pydub
 import os
 
+# [Windows 兼容修复] Windows 上 NamedTemporaryFile 默认以 O_TEMPORARY 独占打开，
+# 之后按文件名再次打开会失败（WinError 32/13）。仅在 Windows 下改用 delete=False。
+NAMED_TEMP_DELETE_FALSE = (os.name == "nt")
+
+
+def named_temp_file(*args, **kwargs):
+    if NAMED_TEMP_DELETE_FALSE:
+        kwargs.setdefault("delete", False)
+    return tempfile.NamedTemporaryFile(*args, **kwargs)
+
 #从本地读取配置
 def load_config(path : str) -> Dict[str, None]:
     """
@@ -35,7 +45,7 @@ def download_file(url: str, retry: int = 3) -> tempfile:
     count = 1
     while True:
         try:
-            file = tempfile.NamedTemporaryFile()
+            file = named_temp_file()
             r = requests.get(url, stream=True, timeout=10)
             for chunk in r.iter_content(chunk_size=1024):
                 if chunk:
@@ -79,7 +89,7 @@ def wechatimagedecode( file : str) -> tempfile:
         buf = bytearray(f.read())
     file_type, magic = guess_encoding(buf)
 
-    ret_file = tempfile.NamedTemporaryFile()
+    ret_file = named_temp_file()
     with open(ret_file.name , 'wb') as f:
         f.write(decode(magic, buf))
     f.close()
@@ -89,7 +99,7 @@ def load_local_file_to_temp(file : str) -> tempfile:
     """
     从本地文件读取文件到临时文件
     """
-    ret_file = tempfile.NamedTemporaryFile()
+    ret_file = named_temp_file()
     with open(file , 'rb') as f:
         ret_file.write(f.read())
     f.close()
@@ -107,7 +117,7 @@ def convert_silk_to_mp3(file : tempfile) -> tempfile:
     """
     将silk文件转换为mp3文件
     """
-    f = tempfile.NamedTemporaryFile()
+    f = named_temp_file()
     file.seek(0)
     silk_header = file.read(10)
     file.seek(0)
